@@ -803,7 +803,7 @@ footer .fg a{padding:11px 0}
 <section class="menu" id="menu"><div class="wrap">
   <div class="sec-h"><h2>Fresh from the counter</h2><p>A small menu, done well. Every drink shows its calories and allergens before you order.</p></div>
   <div class="flt" role="tablist" aria-label="Menu categories"><button class="on" data-f="all" role="tab" aria-selected="true">All</button><button data-f="combo" role="tab" aria-selected="false">Combos</button><button data-f="winter" role="tab" aria-selected="false">Winter</button><button data-f="coffee" role="tab" aria-selected="false">Coffee</button><button data-f="frappe" role="tab" aria-selected="false">Frappés</button><button data-f="matcha" role="tab" aria-selected="false">Matcha &amp; tea</button><button data-f="juice" role="tab" aria-selected="false">Juice &amp; smoothies</button><button data-f="bakery" role="tab" aria-selected="false">Bakery</button></div>
-  <div class="grid cl" id="grid">
+  <div class="grid" id="grid">
     <article class="dc" data-c="combo"><div class="im"><img loading="lazy" decoding="async" src="d_combo_fika.jpg" alt="Keowfi combo"></div><div class="r"><h3>Keowfi combo</h3><b class="p">€6.60</b></div><p>Flat white + butter croissant.</p><div class="meta">Combo · ≈ 410 kcal · Gluten, milk, egg</div></article>
     <article class="dc" data-c="coffee"><div class="im"><img loading="lazy" decoding="async" src="d_latte.jpg" alt="Iced vanilla latte"></div><div class="r"><h3>Iced vanilla latte</h3><b class="p">€5.20</b></div><p>Rich espresso, silky milk and a little vanilla magic.</p><div class="meta">Bestseller · ≈ 180 kcal</div></article>
     <article class="dc" data-c="matcha"><div class="im"><img loading="lazy" decoding="async" src="d_matcha.jpg" alt="Matcha cloud"></div><div class="r"><h3>Matcha cloud</h3><b class="p">€5.50</b></div><p>Ceremonial matcha whisked with cold milk and a foam top.</p><div class="meta">Fan favorite · ≈ 140 kcal</div></article>
@@ -839,7 +839,7 @@ footer .fg a{padding:11px 0}
     <article class="dc" data-c="juice"><div class="im"><img loading="lazy" decoding="async" src="d_kombucha.jpg" alt="Ginger kombucha"></div><div class="r"><h3>Ginger kombucha</h3><b class="p">€4.60</b></div><p>Lightly fizzy, golden and gingery.</p><div class="meta">New · ≈ 30 kcal</div></article>
     <article class="dc" data-c="juice"><div class="im"><img loading="lazy" decoding="async" src="d_sparkling.jpg" alt="Sparkling water"></div><div class="r"><h3>Sparkling water</h3><b class="p">€2.90</b></div><p>Ice-cold bubbles with a slice of lemon.</p><div class="meta">New · 0 kcal</div></article>
   </div>
-  <button class="more" id="more" type="button">See full menu</button>
+  
   <div class="kmore" id="kmore" hidden><button class="btn ghost" type="button" aria-controls="grid" aria-expanded="false"><span class="kmt">See full menu</span><span class="kmn"></span><i class="kmi" aria-hidden="true"></i></button></div>
   <p class="note">Calories are estimates for a regular size and change in the app with size, milk and extras. Allergen data is demo data.</p>
 </div></section>
@@ -1447,6 +1447,7 @@ if(d)d.addEventListener('click',()=>{const t=document.getElementById('tg');t&&t.
 .kwt-src{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .kwt-vis .kw{display:inline-block;will-change:opacity,filter,transform;transform-origin:50% 80%}
 /* menu: show the first rows, then "See full menu" */
+#menu,#grid,.kmore{overflow-anchor:none}
 .dc.kwx{display:none!important}
 .kmore{display:flex;justify-content:center;margin:clamp(24px,3vw,40px) 0 8px}
 .kmore[hidden]{display:none}
@@ -1530,7 +1531,7 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const apply=(anim)=>{const was=new Set([...g.querySelectorAll('.dc.kwx')]);const cards=[...g.querySelectorAll('.dc')].filter(c=>!c.hidden);const lim=(f==='all'&&!open)?N():Infinity;cards.forEach((c,i)=>c.classList.toggle('kwx',i>=lim));[...g.querySelectorAll('.dc[hidden]')].forEach(c=>c.classList.remove('kwx'));
  const need=f==='all'&&cards.length>N();box.hidden=!need;btn.setAttribute('aria-expanded',open);btn.querySelector('.kmt').textContent=open?'Show less':'See full menu';num.textContent=open?'':'· '+cards.length;
  if(anim&&!calm){let n=0;cards.forEach(c=>{if(was.has(c)&&!c.classList.contains('kwx')){c.classList.remove('rv');c.classList.add('in');c.animate([{opacity:0,transform:'translateY(28px) scale(.96)',filter:'blur(6px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:620,delay:Math.min(n++,12)*55,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'})}})}};
-btn.addEventListener('click',()=>{open=!open;apply(open);if(!open){const m=document.getElementById('menu');m&&window.scrollTo({top:m.getBoundingClientRect().top+scrollY-90,behavior:'smooth'})}});
+btn.addEventListener('click',()=>{open=!open;apply(open);if(open){const f=[...g.querySelectorAll('.dc')].filter(c=>!c.hidden)[N()];if(f){const r=f.getBoundingClientRect();if(r.top>innerHeight*.7||r.top<80)window.scrollTo({top:r.top+scrollY-innerHeight*.35,behavior:'smooth'})}}if(!open){const m=document.getElementById('menu');m&&window.scrollTo({top:m.getBoundingClientRect().top+scrollY-90,behavior:'smooth'})}});
 document.querySelector('.flt')?.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;f=b.dataset.f;open=false;setTimeout(apply,0)});
 let w=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-w)>40){w=innerWidth;apply()}});apply()})();
 (()=>{const l=document.querySelector('#features .flist');if(!l)return;const mob=()=>innerWidth<=900;
