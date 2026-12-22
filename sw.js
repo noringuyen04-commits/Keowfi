@@ -1,6 +1,6 @@
 // Keowfi service worker: lets the app install, open offline and show notifications.
-const V = 'keowfi-v2';
-const FILES = ['./', './app.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const V = 'keowfi-v3';
+const FILES = ['./', './index.html', './app.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -15,19 +15,21 @@ self.addEventListener('activate', e => {
 });
 
 // Network first (so updates arrive), cache as the offline fallback.
+// Videos and byte-range requests go straight to the network: they are large,
+// and partial (206) responses cannot be stored in the cache.
 self.addEventListener('fetch', e => {
   const r = e.request;
-  if (r.method !== 'GET') return;
+  if (r.method !== 'GET' || r.headers.has('range') || /\.(mp4|webm)(\?|$)/.test(r.url)) return;
   e.respondWith(
     fetch(r)
       .then(res => {
-        if (res.ok && new URL(r.url).origin === location.origin) {
+        if (res.status === 200 && new URL(r.url).origin === location.origin) {
           const copy = res.clone();
-          caches.open(V).then(c => c.put(r, copy));
+          caches.open(V).then(c => c.put(r, copy)).catch(() => {});
         }
         return res;
       })
-      .catch(() => caches.match(r).then(m => m || caches.match('./app.html')))
+      .catch(() => caches.match(r).then(m => m || (r.mode === 'navigate' ? caches.match(new URL(r.url).pathname.endsWith('/') || /index\.html$/.test(r.url) ? './index.html' : './app.html') : undefined)))
   );
 });
 
