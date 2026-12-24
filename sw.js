@@ -1,6 +1,6 @@
 // Keowfi service worker: lets the app install, open offline and show notifications.
-const V = 'keowfi-v3';
-const FILES = ['./', './index.html', './app.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const V = 'keowfi-v4';
+const FILES = ['./', './index.html', './app.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './font_jakarta.woff2', './font_jakarta_ext.woff2', './font_jakarta_vi.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
