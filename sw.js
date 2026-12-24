@@ -1,6 +1,7 @@
 // Keowfi service worker: lets the app install, open offline and show notifications.
-const V = 'keowfi-v4';
-const FILES = ['./', './index.html', './app.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './font_jakarta.woff2', './font_jakarta_ext.woff2', './font_jakarta_vi.woff2'];
+const V = 'keowfi-v5';
+const FILES = ['./', './index.html', './app.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './font_jakarta.woff2', './font_jakarta_ext.woff2', './font_jakarta_vi.woff2',
+  './favicon.png', './ui_rays.webp', './p_latte.webp', './p_flat.webp', './p_caramel.webp', './p_capp.webp', './p_americano.webp', './p_espresso.webp', './p_coldbrew.webp', './p_mocha.webp', './p_hotchoc.webp', './p_matcha.webp', './p_straw.webp', './p_hojicha.webp', './p_chai.webp', './p_peach.webp', './p_lemonade.webp', './p_croissant.webp', './p_roll.webp', './p_cardamom.webp', './p_cookie.webp', './p_muffin.webp', './p_almond.webp', './p_pistachio.webp', './p_banana.webp', './p_pie.webp', './ui_logo.webp', './ui_logow.webp', './ui_mascot.webp', './p_combo_fika.webp', './p_combo_cardamom.webp', './p_combo_iced.webp', './p_combo_joulu.webp', './p_frappe_caramel.webp', './p_frappe_strawberry.webp', './p_frappe_chocolate.webp', './p_frappe_coconut.webp', './p_runeberg.webp', './p_smoothie.webp', './p_smoothie_mango.webp', './p_smoothie_straw.webp', './p_smoothie_green.webp', './p_yogurt.webp', './p_bagel.webp', './p_ojuice.webp', './p_toastie.webp', './p_salmon.webp', './p_blacktea.webp', './p_sptea.webp', './p_cortado.webp', './p_hotlatte.webp', './p_tonic.webp', './p_lingon.webp', './p_kombucha.webp', './p_sparkling.webp', './p_joulu.webp', './p_gingerlatte.webp', './p_glogi.webp', './p_hero_latte.webp', './p_hero_straw.webp', './p_hero_croissant.webp', './p_hero_combo_fika.webp', './ui_rabo.webp', './ui_rabb.webp'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -20,6 +21,15 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || r.headers.has('range') || /\.(mp4|webm)(\?|$)/.test(r.url)) return;
+  // Pictures and fonts: show the saved copy at once and refresh it in the background.
+  if (new URL(r.url).origin === location.origin && /\.(webp|woff2)(\?|$)/.test(r.url)) {
+    e.respondWith(caches.open(V).then(c => c.match(r).then(m => {
+      const f = fetch(r).then(res => { if (res.status === 200) c.put(r, res.clone()); return res; });
+      if (m) { f.catch(() => {}); return m; }
+      return f;
+    })));
+    return;
+  }
   e.respondWith(
     fetch(r)
       .then(res => {
